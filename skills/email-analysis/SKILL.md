@@ -1,11 +1,11 @@
 ---
 name: email-analysis
-description: Inspect, decode, trace delivery hops, extract attachments, preview safely, and anonymize raw RFC 5322, MIME, and MBOX email files (.eml, .mbox, .mbx, .mboxz, .msg) using the email-toolkit MCP server.
+description: Inspect, decode, trace delivery hops, extract attachments, preview safely, and anonymize raw RFC 5322, MIME, and MBOX email files (.eml, .mbox, .mbx, .mboxz, .msg) using the email MCP server.
 ---
 
 # Email Analysis Skill
 
-Use the `email-toolkit` MCP tools whenever working with raw email files (`.eml`, `.mbox`, `.mbx`, `.mboxz`, `.msg`) instead of writing ad-hoc regexes or manually decoding Base64/Quoted-Printable payloads.
+Use the `email` MCP tools whenever working with raw email files (`.eml`, `.mbox`, `.mbx`, `.mboxz`, `.msg`) instead of writing ad-hoc regexes or manually decoding Base64/Quoted-Printable payloads.
 
 ## Recommended Workflow
 

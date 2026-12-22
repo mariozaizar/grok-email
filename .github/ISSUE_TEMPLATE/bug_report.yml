@@ -13,7 +13,7 @@ body:
     attributes:
       label: What happened?
       description: Describe the bug and what you expected to happen instead.
-      placeholder: e.g. The email-toolkit MCP server failed to launch, or delivery_report missed a Received hop.
+      placeholder: e.g. The email MCP server failed to launch, or delivery_report missed a Received hop.
     validations:
       required: true
 
@@ -30,8 +30,8 @@ body:
     id: version
     attributes:
       label: Host, plugin version, Node.js version & OS
-      description: Include Grok Build / Cursor version, `grok-email` version, Node.js version, and OS.
-      placeholder: e.g. Grok Build / Cursor, grok-email v0.0.1, Node 22, macOS 15
+      description: Include Grok Build version, `grok-email` version, Node.js version, and OS.
+      placeholder: e.g. Grok Build, grok-email v0.0.2, Node 22, macOS 15
     validations:
       required: true
 

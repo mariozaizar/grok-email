@@ -5,4 +5,4 @@ contact_links:
     about: Please report security issues privately through GitHub Security Advisories instead of public issues.
   - name: Installation & Documentation
     url: https://github.com/mariozaizar/grok-email/blob/main/INSTALL.md
-    about: Browse setup instructions for Grok Build, Cursor, and local development overrides.
+    about: Browse setup instructions for Grok Build and local development overrides.
