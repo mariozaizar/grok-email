@@ -3,11 +3,11 @@
 ## Requirements
 
 - **Node.js 20+** on `PATH` (used to run the zero-dependency `email-mcp-server.cjs` and `email-language-server.cjs` bundles).
-- **Recommended IDE Companion**: Install **Email Toolkit** (`mariozaizar.email`) from [Open VSX](https://open-vsx.org/extension/mariozaizar/email) for syntax highlighting, outlines, folding, and preview panes in Grok Build IDE and Cursor.
+- **Recommended IDE Companion**: Install **Email Toolkit** (`mariozaizar.email`) from [Open VSX](https://open-vsx.org/extension/mariozaizar/email) for syntax highlighting, outlines, folding, and preview panes in Grok Build IDE.
 
 ## 1. Install from Marketplace
 
-Search for **Email Toolkit** (`email-toolkit`) in the **Grok Build Marketplace** or **Cursor Marketplace** and install at the user or project level.
+Search for **Email** (`email`) in the **Grok Build Marketplace** and install at the user or project level.
 
 ## 2. Install Manually (Local / Project)
 
@@ -15,10 +15,10 @@ Clone this repository into your global or workspace plugins directory:
 
 ```bash
 # Global Grok Build plugins directory
-git clone https://github.com/mariozaizar/grok-email.git ~/.grok/plugins/email-toolkit
+git clone https://github.com/mariozaizar/grok-email.git ~/.grok/plugins/email
 
 # Or project-scoped
-git clone https://github.com/mariozaizar/grok-email.git .grok/plugins/email-toolkit
+git clone https://github.com/mariozaizar/grok-email.git .grok/plugins/email
 ```
 
 On first launch, `scripts/run-mcp.mjs` and `scripts/run-lsp.mjs` automatically download and SHA-256-verify the pinned release bundles from [`mariozaizar/email-language-server`](https://github.com/mariozaizar/email-language-server/releases) into `~/.cache/email-language-server/`.

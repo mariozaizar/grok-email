@@ -4,18 +4,20 @@ This document provides operational context, technical constraints, testing proto
 
 ## Project Overview
 
-`grok-email` is a thin [Grok Build](https://docs.grok.com/build/agents-window/plugins) and [Cursor](https://cursor.com) agent plugin providing RFC 5322, MIME, and MBOX email intelligence via MCP tools, LSP integration, skills, and file rules.
+`grok-email` is a thin [Grok Build](https://docs.grok.com/build/agents-window/plugins) agent plugin providing RFC 5322, MIME, and MBOX email intelligence via MCP tools, LSP integration, skills, and file rules.
 
 The runtime MCP and LSP servers live in their own standalone repository:
 - **[`mariozaizar/email-language-server`](https://github.com/mariozaizar/email-language-server)**: Zero-runtime-dependency TypeScript/Node.js LSP (`email-language-server.cjs`) and MCP (`email-mcp-server.cjs`) bundles.
 
 ### Key Components
 
-- `.cursor-plugin/plugin.json`: Plugin manifest (`name: "email-toolkit"`).
+- `.cursor-plugin/plugin.json`: Plugin manifest (`name: "email"`, `displayName: "Email"`, `logo: "images/icon.png"`).
+- `images/icon.png`: Square Email plugin icon.
 - `mcp.json` & `scripts/run-mcp.mjs`: Zero-dependency MCP stdio launcher (checks `EMAIL_MCP_SERVER_PATH`, `PATH`, then SHA-256-verified GitHub Release cache).
 - `.lsp.json` & `scripts/run-lsp.mjs`: Zero-dependency LSP stdio launcher for Grok Build.
 - `skills/email-analysis/SKILL.md`: Portable agent skill for structured email analysis.
 - `rules/email-files.mdc`: Glob-scoped rules for `.eml`, `.mbox`, `.mbx`, `.mboxz`, and `.msg` files.
+- `docs/`: Zero-dependency GitHub Pages promotional landing page (`https://mariozaizar.github.io/grok-email/`).
 
 ### Technical Constraints & Verification
 

@@ -98,6 +98,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  process.stderr.write(`[email-toolkit] Failed to start email-mcp-server: ${err.message}\n`);
+  process.stderr.write(`[email] Failed to start email-mcp-server: ${err.message}\n`);
   process.exit(1);
 });
