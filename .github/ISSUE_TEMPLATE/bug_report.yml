@@ -1,0 +1,44 @@
+name: Bug report
+description: Report MCP tool errors, LSP launcher issues, skill/rule problems, or manifest bugs
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue!
+        **Security vulnerabilities** should not be reported here — please use [GitHub Private Vulnerability Reporting](https://github.com/mariozaizar/grok-email/security/advisories/new) instead.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen instead.
+      placeholder: e.g. The email-toolkit MCP server failed to launch, or delivery_report missed a Received hop.
+    validations:
+      required: true
+
+  - type: textarea
+    id: sample
+    attributes:
+      label: Minimal email sample
+      description: Paste a minimal, sanitized `.eml` or `.mbox` snippet that reproduces the issue (remove any private data).
+      render: email
+    validations:
+      required: false
+
+  - type: input
+    id: version
+    attributes:
+      label: Host, plugin version, Node.js version & OS
+      description: Include Grok Build / Cursor version, `grok-email` version, Node.js version, and OS.
+      placeholder: e.g. Grok Build / Cursor, grok-email v0.0.1, Node 22, macOS 15
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Logs, stderr output, or screenshots.
+    validations:
+      required: false

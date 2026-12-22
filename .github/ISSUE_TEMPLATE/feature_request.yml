@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest a new MCP tool, skill workflow, rule, command, or LSP enhancement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What workflow or email pattern would this improve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed behavior
+      description: Describe what you'd like to see in Grok Build / Cursor.
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Alternatives & additional context
+      description: Any RFC references, screenshots, or alternative approaches you've considered.
+    validations:
+      required: false

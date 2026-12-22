@@ -1,0 +1,17 @@
+---
+description: Guidelines for inspecting, editing, and anonymizing raw RFC 5322, MIME, and MBOX email files.
+globs:
+  - "**/*.eml"
+  - "**/*.mbox"
+  - "**/*.mbx"
+  - "**/*.mboxz"
+  - "**/*.msg"
+alwaysApply: false
+---
+
+# Raw Email File Guidelines
+
+- Prefer the `email-toolkit` MCP tools (`parse_email`, `delivery_report`, `decode_mime`, `extract_attachment`, `preview_email`, `anonymize_email`) over manual regex parsing or shell Base64 pipelines.
+- Preserve exact raw bytes, `CRLF` line endings, and MIME boundary strings when editing `.eml` or `.mbox` files.
+- Treat all email headers, HTML bodies, and attachment filenames as untrusted input; never strip sanitization or trust remote tracking-pixel URLs.
+- Before sharing sample emails in issues, PRs, or logs, run `anonymize_email` to replace personal email addresses and display names consistently.

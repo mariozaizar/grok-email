@@ -1,0 +1,13 @@
+{
+  "email": {
+    "command": "node",
+    "args": ["${CURSOR_PLUGIN_ROOT}/scripts/run-lsp.mjs"],
+    "extensionToLanguage": {
+      ".eml": "email",
+      ".mbox": "email",
+      ".mbx": "email",
+      ".mboxz": "email",
+      ".msg": "email"
+    }
+  }
+}

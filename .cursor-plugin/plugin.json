@@ -1,0 +1,23 @@
+{
+  "$schema": "https://cursor.com/schemas/cursor-plugin/plugin.json",
+  "name": "email-toolkit",
+  "displayName": "Email Toolkit",
+  "version": "0.0.1",
+  "description": "RFC 5322, MIME, and MBOX email intelligence for Grok Build and Cursor: structured parsing, delivery hop reports, PII anonymization, MIME decoding, attachment extraction, and LSP support.",
+  "author": {
+    "name": "Mario Zaizar",
+    "url": "https://about.me/mariozaizar"
+  },
+  "homepage": "https://github.com/mariozaizar/grok-email",
+  "repository": "https://github.com/mariozaizar/grok-email",
+  "license": "MIT",
+  "keywords": [
+    "email",
+    "eml",
+    "mbox",
+    "mime",
+    "rfc5322",
+    "mcp",
+    "lsp"
+  ]
+}
