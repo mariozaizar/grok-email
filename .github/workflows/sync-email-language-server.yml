@@ -1,0 +1,136 @@
+name: Sync Email Language Server
+
+on:
+  schedule:
+    # Check weekly on Mondays at 09:00 UTC (similar to Dependabot)
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release tag from mariozaizar/email-language-server to sync (leave blank for latest)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-email-language-server
+  cancel-in-progress: false
+
+jobs:
+  sync-email-language-server:
+    name: Check & Sync mariozaizar/email-language-server
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Resolve target mariozaizar/email-language-server release
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          if [ -n "$INPUT_VERSION" ]; then
+            TARGET_TAG="v${INPUT_VERSION#v}"
+          else
+            TARGET_TAG="$(gh api repos/mariozaizar/email-language-server/releases/latest --jq '.tag_name')"
+          fi
+          echo "Target release: ${TARGET_TAG}"
+          echo "tag=${TARGET_TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Verify release bundle SHA-256 checksums and update launchers
+        id: update
+        env:
+          TARGET_TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          BASE_URL="https://github.com/mariozaizar/email-language-server/releases/download/${TARGET_TAG}"
+          TMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DIR"' EXIT
+
+          verify_asset() {
+            local asset="$1"
+            curl -fsSL "${BASE_URL}/${asset}" -o "${TMP_DIR}/${asset}"
+            curl -fsSL "${BASE_URL}/${asset}.sha256" -o "${TMP_DIR}/${asset}.sha256"
+            local expected actual
+            expected="$(awk '{print $1}' "${TMP_DIR}/${asset}.sha256" | tr '[:upper:]' '[:lower:]')"
+            actual="$(sha256sum "${TMP_DIR}/${asset}" | awk '{print $1}' | tr '[:upper:]' '[:lower:]')"
+            if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
+              echo "SHA-256 mismatch for ${asset}: expected ${expected}, got ${actual}" >&2
+              exit 1
+            fi
+            echo "$actual"
+          }
+
+          MCP_SHA="$(verify_asset email-mcp-server.cjs)"
+          LSP_SHA="$(verify_asset email-language-server.cjs)"
+          echo "Verified email-mcp-server.cjs SHA-256: ${MCP_SHA}"
+          echo "Verified email-language-server.cjs SHA-256: ${LSP_SHA}"
+
+          TARGET_TAG="$TARGET_TAG" MCP_SHA="$MCP_SHA" LSP_SHA="$LSP_SHA" node -e "
+            const fs = require('node:fs');
+            for (const [p, sha] of [
+              ['scripts/run-mcp.mjs', process.env.MCP_SHA],
+              ['scripts/run-lsp.mjs', process.env.LSP_SHA],
+            ]) {
+              let src = fs.readFileSync(p, 'utf8');
+              src = src.replace(/const DEFAULT_RELEASE_TAG = '[^']+';/, \`const DEFAULT_RELEASE_TAG = '\${process.env.TARGET_TAG}';\`);
+              src = src.replace(/const DEFAULT_ASSET_SHA256 = '[^']+';/, \`const DEFAULT_ASSET_SHA256 = '\${sha}';\`);
+              fs.writeFileSync(p, src);
+            }
+          "
+
+          node -e "for (const f of ['.cursor-plugin/plugin.json','mcp.json','.lsp.json']) JSON.parse(require('node:fs').readFileSync(f,'utf8'));"
+          node --check scripts/run-mcp.mjs scripts/run-lsp.mjs
+
+          if [ -n "$(git status --porcelain scripts/run-mcp.mjs scripts/run-lsp.mjs)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Already using ${TARGET_TAG} with matching SHA-256."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open or update Pull Request
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          BRANCH="chore/sync-email-language-server"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "$BRANCH"
+          git add scripts/run-mcp.mjs scripts/run-lsp.mjs
+          git commit -m "chore(server): bump email-language-server to ${TARGET_TAG}"
+          git push --force-with-lease origin "$BRANCH"
+
+          TITLE="chore(server): bump email-language-server to ${TARGET_TAG}"
+          RELEASE_URL="https://github.com/mariozaizar/email-language-server/releases/tag/${TARGET_TAG}"
+          BODY="$(cat <<EOF
+          Updates \`DEFAULT_RELEASE_TAG\` and \`DEFAULT_ASSET_SHA256\` in \`scripts/run-mcp.mjs\` and \`scripts/run-lsp.mjs\` to [\`mariozaizar/email-language-server@${TARGET_TAG}\`](${RELEASE_URL}) (verified via SHA-256 checksums).
+
+          - **Release**: ${RELEASE_URL}
+
+          > [!NOTE]
+          > This PR was opened automatically by the \`Sync Email Language Server\` workflow. Review the release notes, bump \`.cursor-plugin/plugin.json\` / \`CHANGELOG.md\` if releasing, and merge when ready.
+          EOF
+          )"
+
+          EXISTING_PR="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --title "$TITLE" --body "$BODY"
+          else
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "$TITLE" \
+              --body "$BODY"
+          fi

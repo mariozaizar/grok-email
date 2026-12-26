@@ -14,7 +14,9 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import * as process from 'node:process';
 
-const RELEASE_TAG = process.env.EMAIL_LS_VERSION || 'v0.1.0';
+const DEFAULT_RELEASE_TAG = 'v0.4.1';
+const DEFAULT_ASSET_SHA256 = '141327dea00e69d07e10c45dcd4acbb876fa6a735296788d76dccf5fdf7d6721';
+const RELEASE_TAG = process.env.EMAIL_LS_VERSION || DEFAULT_RELEASE_TAG;
 const ASSET_NAME = 'email-mcp-server.cjs';
 const RELEASE_BASE = `https://github.com/mariozaizar/email-language-server/releases/download/${RELEASE_TAG}`;
 
@@ -45,9 +47,11 @@ async function ensureCachedBundle() {
   }
 
   await fs.mkdir(cacheDir, { recursive: true });
+  const usePinnedSha = RELEASE_TAG === DEFAULT_RELEASE_TAG && /^[0-9a-f]{64}$/i.test(DEFAULT_ASSET_SHA256);
+
   const [bundleRes, shaRes] = await Promise.all([
     fetch(`${RELEASE_BASE}/${ASSET_NAME}`),
-    fetch(`${RELEASE_BASE}/${ASSET_NAME}.sha256`),
+    usePinnedSha ? Promise.resolve(null) : fetch(`${RELEASE_BASE}/${ASSET_NAME}.sha256`),
   ]);
 
   if (!bundleRes.ok) {
@@ -56,15 +60,28 @@ async function ensureCachedBundle() {
 
   const bundleBytes = Buffer.from(await bundleRes.arrayBuffer());
 
-  if (shaRes.ok) {
-    const expectedLine = (await shaRes.text()).trim();
-    const expectedHash = expectedLine.split(/\s+/)[0]?.toLowerCase();
-    const actualHash = createHash('sha256').update(bundleBytes).digest('hex').toLowerCase();
-    if (expectedHash && actualHash !== expectedHash) {
+  let expectedHash;
+  if (usePinnedSha) {
+    expectedHash = DEFAULT_ASSET_SHA256.toLowerCase();
+  } else {
+    if (!shaRes || !shaRes.ok) {
       throw new Error(
-        `SHA-256 mismatch for ${ASSET_NAME}: expected ${expectedHash}, got ${actualHash}`
+        `Failed to download ${ASSET_NAME}.sha256 (${shaRes ? `${shaRes.status} ${shaRes.statusText}` : 'no response'})`
       );
     }
+    const expectedLine = (await shaRes.text()).trim();
+    expectedHash = expectedLine.split(/\s+/)[0]?.toLowerCase();
+  }
+
+  if (!expectedHash || !/^[0-9a-f]{64}$/.test(expectedHash)) {
+    throw new Error(`Invalid SHA-256 checksum format for ${ASSET_NAME}`);
+  }
+
+  const actualHash = createHash('sha256').update(bundleBytes).digest('hex').toLowerCase();
+  if (actualHash !== expectedHash) {
+    throw new Error(
+      `SHA-256 mismatch for ${ASSET_NAME}: expected ${expectedHash}, got ${actualHash}`
+    );
   }
 
   const tmpPath = `${bundlePath}.${process.pid}.tmp`;

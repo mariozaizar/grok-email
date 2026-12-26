@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.3] - 2026-12-26
+
+### Added
+
+- **Automated `email-language-server` Sync Workflow (`.github/workflows/sync-email-language-server.yml`)**: Checks weekly (and via manual dispatch) for new releases of [`mariozaizar/email-language-server`](https://github.com/mariozaizar/email-language-server), verifies the release bundle SHA-256 checksums, updates `scripts/run-mcp.mjs` and `scripts/run-lsp.mjs`, validates manifests and launcher syntax, and opens or updates a Pull Request.
+
+### Changed
+
+- **MCP & LSP Server Runtime (`email-language-server@v0.4.1`)**: Bumped default `email-mcp-server.cjs` and `email-language-server.cjs` release tag from `v0.1.0` to `v0.4.1` and pinned their SHA-256 digests in `scripts/run-mcp.mjs` and `scripts/run-lsp.mjs`.
+
+### Security
+
+- **Fail-Closed Checksum Verification (`scripts/run-mcp.mjs`, `scripts/run-lsp.mjs`)**: Verified default downloads against committed `DEFAULT_ASSET_SHA256` digests and required valid `.sha256` responses when overriding `EMAIL_LS_VERSION` (instead of skipping verification on fetch failure).
+
 ## [0.0.2] - 2026-12-21
 
 ### Added
@@ -32,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `skills/email-analysis/SKILL.md` agent workflow skill and `rules/email-files.mdc` glob-scoped file guidelines.
   - Project documentation, policies, and automated GitHub release workflow.
 
-[Unreleased]: https://github.com/mariozaizar/grok-email/compare/v0.0.2...HEAD
+[Unreleased]: https://github.com/mariozaizar/grok-email/compare/v0.0.3...HEAD
+[0.0.3]: https://github.com/mariozaizar/grok-email/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/mariozaizar/grok-email/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/mariozaizar/grok-email/releases/tag/v0.0.1
